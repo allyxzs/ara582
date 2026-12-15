@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Testes
+        run: |
+          chmod +x bin/ara582
+          ./bin/ara582 --version
+          node --test tests/*.test.ts
+      - name: Demonstração determinística
+        run: ./bin/ara582 demo
+      - name: Gráfico determinístico
+        run: |
+          ./bin/ara582 grafico > /tmp/ara582-grafico.svg
+          diff assets/grafico.svg /tmp/ara582-grafico.svg
+      - name: CLI do domínio
+        run: |
+          ./bin/ara582 analisar exemplo/limpeza.json > /dev/null
+          ./bin/ara582 escala exemplo/limpeza.json 2026-12-15 7
